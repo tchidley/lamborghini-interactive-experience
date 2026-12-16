@@ -442,6 +442,10 @@ function resetCar() {
   engineStatus.textContent = "ENGINE OFF";
   document.getElementById("engineBtn").classList.remove("active");
   updateCar();
+  portalOn = false;
+  portal.classList.remove("active");
+  document.getElementById("portalBtn").classList.remove("active");
+
   message.textContent = "VEHICLE RESET · READY";
 }
 
