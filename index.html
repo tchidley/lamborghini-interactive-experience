@@ -112,8 +112,10 @@ header p {
     0 0 55px #8b20ff,
     0 0 100px #7020ff,
     inset 0 0 45px #a000ff;
-  opacity: .65;
-  transition: .5s;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.7);
+  transition: opacity .5s, transform .5s, visibility .5s;
   overflow: visible;
 }
 
