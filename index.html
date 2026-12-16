@@ -94,6 +94,9 @@ header p {
   background: #18132166;
 }
 
+
+
+
 .portal {
   position: absolute;
   right: 7%;
@@ -101,31 +104,52 @@ header p {
   width: clamp(130px, 20vw, 250px);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 12px solid #812aff;
+  border: 8px solid #812aff;
+  background:
+    radial-gradient(circle, #05000d 25%, #351064 55%, #08001a 75%);
   box-shadow:
     0 0 20px #a000ff,
     0 0 55px #8b20ff,
+    0 0 100px #7020ff,
     inset 0 0 45px #a000ff;
-  background: radial-gradient(circle, #08001a 35%, #42108c 65%, #08001a 75%);
   opacity: .65;
   transition: .5s;
+  overflow: visible;
 }
 
-.portal::before {
+.portal::before,
+.portal::after {
   content: "";
   position: absolute;
-  inset: 13px;
-  border: 5px solid #00d9ff;
+  inset: -13px;
   border-radius: 50%;
-  animation: spin 5s linear infinite;
+  border: 5px solid #00d9ff;
   box-shadow: 0 0 20px #00d9ff;
+  animation: spin 5s linear infinite;
+}
+
+.portal::after {
+  inset: 12px;
+  border-color: #d000ff;
+  border-style: dashed;
+  animation: spin 3s linear infinite reverse;
+  box-shadow: 0 0 25px #a000ff;
 }
 
 .portal.active {
   opacity: 1;
   transform: scale(1.2);
-  animation: portalPulse 1s infinite alternate;
+  animation: portalPulse .7s infinite alternate;
+  box-shadow:
+    0 0 30px #a000ff,
+    0 0 70px #8b20ff,
+    0 0 140px #00d9ff,
+    inset 0 0 65px #a000ff;
 }
+
+
+
+  
 
 @keyframes spin {
   to { transform: rotate(360deg); }
