@@ -182,12 +182,34 @@ header p {
   height: 20%;
   opacity: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, #b8f7ff66, transparent);
-  filter: blur(12px);
+
+  background: linear-gradient(90deg, #ffffffee, #b8f7ffaa 40%, transparent);
+  filter: blur(8px) brightness(1.8);
+  
   transform: skewY(-8deg);
   transition: opacity .3s;
 }
 
+.taillights {
+  position: absolute;
+  right: 0%;
+  top: 50%;
+  width: 14%;
+  height: 18%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(270deg, #ff2222ee, #ff0000aa 40%, transparent);
+  filter: blur(8px) brightness(1.6);
+  transform: skewY(8deg);
+  transition: opacity .3s;
+}
+
+.lights-on .taillights {
+  opacity: 1;
+}
+
+
+  
 .lights-on .headlights {
   opacity: 1;
 }
@@ -347,6 +369,9 @@ button.active {
 
   <div class="car-wrap" id="carWrap">
     <div class="headlights"></div>
+    <div class="taillights"></div>
+
+    
     <img
       class="car"
       id="car"
