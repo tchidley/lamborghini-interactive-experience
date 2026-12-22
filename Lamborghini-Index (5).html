@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lamborghini Interactive Experience</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; overflow: hidden; background: radial-gradient(ellipse at 55% 75%, #202044 0%, transparent 45%), linear-gradient(145deg, #05050d, #10101f 55%, #03030a); color: white; font-family: Arial, sans-serif; }
+header { position: absolute; top: 25px; left: 0; width: 100%; text-align: center; z-index: 10; }
+header h1 { font-size: clamp(22px, 4vw, 42px); letter-spacing: 5px; color: #ffd52a; text-shadow: 0 0 20px #ffb700; }
+header p { margin-top: 8px; color: #aaaacb; letter-spacing: 4px; font-size: 11px; }
+.garage { position: relative; height: 100vh; min-height: 600px; overflow: hidden; isolation: isolate; }
+.ceiling-light { position: absolute; top: 18%; left: 10%; width: 80%; height: 2px; background: linear-gradient(90deg, transparent, #00cfff, #a000ff, transparent); box-shadow: 0 0 20px #00cfff; }
+.floor { position: absolute; bottom: -10%; left: -20%; width: 140%; height: 48%; transform: perspective(400px) rotateX(55deg); transform-origin: top; background: linear-gradient(rgba(0,210,255,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(150,50,255,.15) 1px, transparent 1px); background-size: 55px 55px; border-top: 2px solid #33336b; }
+.portal { position: absolute; left: 7%; top: 25%; width: clamp(170px, 26vw, 330px); aspect-ratio: 1; border-radius: 50%; border: 8px solid #812aff; background: radial-gradient(circle, #05000d 25%, #351064 55%, #08001a 75%); box-shadow: 0 0 20px #a000ff, 0 0 55px #8b20ff, 0 0 100px #7020ff, inset 0 0 45px #a000ff; opacity: 0; visibility: hidden; transform: scale(.7); transition: opacity .5s, transform .5s, visibility .5s; overflow: visible; z-index: 2; }
+.portal.back { left: auto; right: 7%; }
+.portal::before, .portal::after { content: ""; position: absolute; inset: -13px; border-radius: 50%; border: 5px solid #00d9ff; box-shadow: 0 0 20px #00d9ff; animation: spin 5s linear infinite; }
+.portal::after { inset: 12px; border-color: #d000ff; border-style: dashed; animation: spin 3s linear infinite reverse; box-shadow: 0 0 25px #a000ff; }
+.portal.active { opacity: 1; visibility: visible; transform: scale(1.2); animation: portalPulse .7s infinite alternate; box-shadow: 0 0 30px #a000ff, 0 0 70px #8b20ff, 0 0 140px #00d9ff, inset 0 0 65px #a000ff; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes portalPulse { to { filter: brightness(2); } }
+.car-wrap { position: absolute; z-index: 4; left: 50%; bottom: 27%; width: min(680px, 68vw); transform: translateX(-50%); transition: filter .3s; }
+.car-wrap.engine-on { filter: drop-shadow(0 0 18px #ffbd25); }
+.car { position: relative; z-index: 1; display: block; width: 100%; height: auto; cursor: pointer; user-select: none; -webkit-user-drag: none; transition: filter .25s; }
+.headlights { z-index: 2; position: absolute; left: -2%; top: 59%; width: 16%; height: 10%; opacity: 0; pointer-events: none; background: linear-gradient(270deg, #ffffffee, #b8f7ff99 35%, transparent); filter: blur(6px) brightness(1.7); transform: skewY(4deg); transition: opacity .3s; }
+.taillights { z-index: 2; position: absolute; right: 1.2%; top: 54%; width: 1.8%; height: 9%; opacity: 0; pointer-events: none; background: radial-gradient(ellipse, #ff4d6dff 0%, #ff0033ee 40%, transparent 75%); filter: blur(3px) brightness(1.6) drop-shadow(0 0 6px #ff0033) drop-shadow(0 0 16px #ff0033); border-radius: 40%; transition: opacity .3s; }
+.lights-on .taillights, .lights-on .headlights { opacity: 1; }
+.car-wrap.moving { animation: engineShake .12s infinite alternate; }
+@keyframes engineShake { to { transform: translateX(-50%) translateY(-2px); } }
+#portalCarWrap { opacity: 0; visibility: hidden; }
+.rim { position: absolute; z-index: 0; width: 15.5%; aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle, #111 0 12%, #d7dde6 13% 20%, transparent 21%),
+    repeating-conic-gradient(from 0deg, #e8edf4 0deg 14deg, #2a2f38 14deg 72deg);
+  box-shadow: inset 0 0 0 6px #16181d, inset 0 0 18px #000, 0 0 6px rgba(0,0,0,.6);
+}
+.rim-front { left: 15.3%; top: 59.2%; width: 12.2%; }
+.rim-rear { left: 74.5%; top: 56.9%; width: 13.8%; }
+.caliper { position: absolute; z-index: 0; width: 3.2%; aspect-ratio: .55; border-radius: 40%;
+  background: radial-gradient(ellipse, #ff5a5a, #c40000 70%); box-shadow: 0 0 6px rgba(255,0,0,.7); }
+.caliper-front { left: 24.5%; top: 68%; }
+.caliper-rear { left: 87.5%; top: 68%; }
+.engine-on .rim { animation: rimSpin .55s linear infinite; }
+@keyframes rimSpin { to { transform: rotate(-360deg); } }
+.controls { position: absolute; z-index: 12; left: 25px; bottom: 25px; display: flex; flex-wrap: wrap; gap: 10px; max-width: 480px; }
+button { padding: 12px 17px; color: white; background: #111323; border: 1px solid #5555a0; border-radius: 8px; cursor: pointer; font-weight: bold; transition: .2s; }
+button:hover { border-color: #00d9ff; box-shadow: 0 0 15px #00bfff88; transform: translateY(-2px); }
+button.active { background: #29204c; border-color: #c34dff; }
+.dashboard { position: absolute; z-index: 12; right: 25px; bottom: 25px; text-align: center; padding: 15px 22px; border: 1px solid #3a3a69; border-radius: 12px; background: #090a17dd; min-width: 145px; }
+.speed { color: #ffda35; font-size: 38px; font-weight: bold; text-shadow: 0 0 15px #ffb700; }
+.dashboard small { color: #a9aacb; letter-spacing: 2px; }
+.message { position: absolute; z-index: 12; top: 115px; left: 50%; transform: translateX(-50%); color: #00eaff; font-size: 12px; letter-spacing: 2px; text-align: center; white-space: nowrap; }
+.trail { position: absolute; z-index: 3; width: 12px; height: 12px; border-radius: 50%; pointer-events: none; background: #a34dff; box-shadow: 0 0 18px #a34dff; animation: fadeTrail .8s forwards; }
+@keyframes fadeTrail { to { opacity: 0; transform: scale(3); } }
+@media (max-width: 650px) {
+  .car-wrap { width: 95vw; bottom: 32%; }
+  .portal { top: 23%; width: 110px; }
+  .portal.front { left: 3%; }
+  .portal.back { right: 3%; }
+  .controls { left: 12px; bottom: 12px; max-width: 65%; }
+  button { padding: 10px; font-size: 11px; }
+  .dashboard { right: 12px; bottom: 12px; min-width: 100px; padding: 10px; }
+  .speed { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="garage" id="garage">
+  <header><h1>LAMBORGHINI EXPERIENCE</h1><p>DRIVE · PLAY · EXPLORE</p></header>
+  <div class="message" id="message">CLICK THE CAR TO START THE ENGINE</div>
+  <div class="ceiling-light"></div>
+  <div class="portal front" id="portal"></div>
+  <div class="portal back" id="portalBack"></div>
+  <div class="floor"></div>
+  <div class="car-wrap" id="carWrap">
+    <div class="headlights"></div><div class="taillights"></div>
+    <div class="rim rim-front"></div><div class="rim rim-rear"></div><div class="caliper caliper-front"></div><div class="caliper caliper-rear"></div>
+    <img class="car" id="car" src="pixel-car-no-rims.png" alt="Yellow Lamborghini" draggable="false">
+  </div>
+  <div class="car-wrap" id="portalCarWrap">
+    <div class="headlights"></div><div class="taillights"></div>
+    <div class="rim rim-front"></div><div class="rim rim-rear"></div><div class="caliper caliper-front"></div><div class="caliper caliper-rear"></div>
+    <img class="car" id="portalCar" src="pixel-car-tristan.png" alt="Yellow Lamborghini with driver" draggable="false">
+  </div>
+  <div class="controls">
+    <button id="engineBtn">⚡ Engine</button>
+    <button id="lightsBtn">💡 Headlights</button>
+    <button id="portalBtn">🌀 Activate Portal</button>
+    <button id="resetBtn">↺ Reset</button>
+  </div>
+  <div class="dashboard">
+    <div class="speed" id="speed">0</div><small>KM/H</small><br><br>
+    <small id="engineStatus">ENGINE OFF</small>
+  </div>
+</div>
+<script>
+const garage = document.getElementById("garage");
+const car = document.getElementById("car");
+const carWrap = document.getElementById("carWrap");
+const portalCarWrap = document.getElementById("portalCarWrap");
+const portal = document.getElementById("portal");
+const portalBack = document.getElementById("portalBack");
+const speedDisplay = document.getElementById("speed");
+const message = document.getElementById("message");
+const engineStatus = document.getElementById("engineStatus");
+let engineOn = false, lightsOn = false, portalOn = false;
+let speed = 0, x = 0, y = 0, keys = {}, painting = false;
+let sequenceRunning = false, swapped = false;
+const PORTAL_SPEED = 100;
+
+function updateCar() {
+  carWrap.style.left = `calc(50% + ${x}px)`;
+  carWrap.style.bottom = `calc(27% + ${y}px)`;
+  speedDisplay.textContent = Math.round(speed);
+}
+function checkPortalSequence() {
+  if (sequenceRunning || swapped) return;
+  if (engineOn && lightsOn && portalOn && speed > PORTAL_SPEED) runPortalSequence();
+  else if (engineOn && lightsOn && portalOn) message.textContent = "PORTALS OPEN · CLICK THE CAR PAST 100 KM/H";
+}
+async function runPortalSequence() {
+  sequenceRunning = true;
+  message.textContent = "🌀 ENTERING THE PORTAL...";
+  carWrap.classList.remove("moving");
+  const enter = carWrap.animate([
+    { transform: "translateX(-50%) scale(1)", clipPath: "inset(0 0 0 0%)", opacity: 1 },
+    { transform: "translateX(-95%) scale(.92)", clipPath: "inset(0 0 0 38%)", opacity: 1, offset: .55 },
+    { transform: "translateX(-130%) scale(.82)", clipPath: "inset(0 0 0 78%)", opacity: 1, offset: .85 },
+    { transform: "translateX(-150%) scale(.75)", clipPath: "inset(0 0 0 100%)", opacity: 1 }
+  ], { duration: 1800, easing: "cubic-bezier(.55,0,.85,.4)", fill: "forwards" });
+  await enter.finished;
+  carWrap.style.visibility = "hidden";
+  message.textContent = "🌀 SOMETHING IS COMING THROUGH...";
+  await new Promise(r => setTimeout(r, 1000));
+  portalCarWrap.style.visibility = "visible";
+  portalCarWrap.classList.toggle("lights-on", lightsOn);
+  portalCarWrap.classList.toggle("engine-on", engineOn);
+  const exit = portalCarWrap.animate([
+    { transform: "translateX(55%) scale(.75)", clipPath: "inset(0 100% 0 0)", opacity: 1 },
+    { transform: "translateX(15%) scale(.85)", clipPath: "inset(0 62% 0 0)", opacity: 1, offset: .4 },
+    { transform: "translateX(-30%) scale(.95)", clipPath: "inset(0 18% 0 0)", opacity: 1, offset: .75 },
+    { transform: "translateX(-50%) scale(1)", clipPath: "inset(0 0% 0 0)", opacity: 1 }
+  ], { duration: 1800, easing: "cubic-bezier(.15,.6,.3,1)", fill: "forwards" });
+  await exit.finished;
+  portalCarWrap.style.opacity = 1;
+  swapped = true;
+  speed = 0; updateCar();
+  message.textContent = "✨ NEW CAR ARRIVED · HIT RESET TO GO AGAIN";
+  sequenceRunning = false;
+}
+function startEngine() {
+  engineOn = !engineOn;
+  carWrap.classList.toggle("engine-on", engineOn);
+  carWrap.classList.toggle("moving", engineOn && !sequenceRunning);
+  engineStatus.textContent = engineOn ? "ENGINE RUNNING" : "ENGINE OFF";
+  document.getElementById("engineBtn").classList.toggle("active", engineOn);
+  message.textContent = engineOn ? "ENGINE ACTIVATED · LET'S DRIVE" : "ENGINE SHUT DOWN";
+  if (!engineOn) speed = 0;
+  updateCar(); checkPortalSequence();
+}
+function toggleLights() {
+  lightsOn = !lightsOn;
+  carWrap.classList.toggle("lights-on", lightsOn);
+  portalCarWrap.classList.toggle("lights-on", lightsOn);
+  document.getElementById("lightsBtn").classList.toggle("active", lightsOn);
+  message.textContent = lightsOn ? "HEADLIGHTS ACTIVATED" : "HEADLIGHTS OFF";
+  checkPortalSequence();
+}
+function togglePortal() {
+  portalOn = !portalOn;
+  portal.classList.toggle("active", portalOn);
+  portalBack.classList.toggle("active", portalOn);
+  document.getElementById("portalBtn").classList.toggle("active", portalOn);
+  message.textContent = portalOn ? "ENERGY PORTALS ACTIVATED" : "PORTALS DEACTIVATED";
+  checkPortalSequence();
+}
+function resetCar() {
+  x = 0; y = 0; speed = 0; engineOn = false; swapped = false; sequenceRunning = false;
+  carWrap.getAnimations().forEach(a => a.cancel());
+  portalCarWrap.getAnimations().forEach(a => a.cancel());
+  carWrap.style.visibility = "visible"; carWrap.style.opacity = 1; carWrap.style.clipPath = "inset(0 0 0 0%)"; portalCarWrap.style.clipPath = "inset(0 0% 0 0)";
+  portalCarWrap.style.visibility = "hidden"; portalCarWrap.style.opacity = 0;
+  carWrap.classList.remove("engine-on", "moving");
+  engineStatus.textContent = "ENGINE OFF";
+  document.getElementById("engineBtn").classList.remove("active");
+  portalOn = false;
+  portal.classList.remove("active"); portalBack.classList.remove("active");
+  document.getElementById("portalBtn").classList.remove("active");
+  message.textContent = "VEHICLE RESET · READY";
+  updateCar();
+}
+document.getElementById("engineBtn").addEventListener("click", startEngine);
+document.getElementById("lightsBtn").addEventListener("click", toggleLights);
+document.getElementById("portalBtn").addEventListener("click", togglePortal);
+document.getElementById("resetBtn").addEventListener("click", resetCar);
+car.addEventListener("click", () => {
+  if (!engineOn) startEngine();
+  else { speed = Math.min(speed + 15, 250); updateCar(); message.textContent = "THROTTLE BOOST!"; checkPortalSequence(); }
+});
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)) e.preventDefault();
+  keys[k] = true;
+});
+document.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+function makeTrail() {
+  const d = document.createElement("div"); d.className = "trail";
+  d.style.left = (carWrap.offsetLeft + carWrap.offsetWidth * .4) + "px";
+  d.style.top = (carWrap.offsetTop + carWrap.offsetHeight * .8) + "px";
+  garage.appendChild(d); setTimeout(() => d.remove(), 850);
+}
+let lastTrail = 0;
+function drive() {
+  if (engineOn && !sequenceRunning && !swapped) {
+    if (keys["arrowup"] || keys["w"]) speed = Math.min(speed + .7, 250);
+    else if (keys["arrowdown"] || keys["s"]) speed = Math.max(speed - 1.5, 0);
+    else speed = Math.max(speed - .25, 0);
+    const steering = speed > 0 ? Math.max(speed / 90, .7) : 0;
+    if (keys["arrowleft"] || keys["a"]) x -= steering;
+    if (keys["arrowright"] || keys["d"]) x += steering;
+    if ((keys["arrowup"] || keys["w"]) && Date.now() - lastTrail > 90) { makeTrail(); lastTrail = Date.now(); }
+    x = Math.max(-garage.clientWidth * .35, Math.min(garage.clientWidth * .35, x));
+    updateCar();
+  }
+  requestAnimationFrame(drive);
+}
+drive();
+garage.addEventListener("pointerdown", e => {
+  if (e.target.closest("button") || e.target === car) return;
+  painting = true; makePointerTrail(e);
+});
+garage.addEventListener("pointermove", e => { if (painting) makePointerTrail(e); });
+window.addEventListener("pointerup", () => painting = false);
+function makePointerTrail(e) {
+  const d = document.createElement("div"); d.className = "trail";
+  d.style.left = e.offsetX + "px"; d.style.top = e.offsetY + "px";
+  d.style.background = `hsl(${Math.random()*360},100%,65%)`;
+  d.style.boxShadow = `0 0 18px ${d.style.background}`;
+  garage.appendChild(d); setTimeout(() => d.remove(), 850);
+}
+</script>
+</body>
+</html>
