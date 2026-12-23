@@ -5,7 +5,7 @@
 [JavaScript](https://img.shields.io/badge/JavaScript-vanilla-yellow)
 [GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-brightgreen)
 
-A yellow Lamborghini and two red spiral portals.
+A yellow Lamborghini and spiral portals.
 
 Start the engine, turn on the lights, open the portals, then click the car to build speed. Push it far enough and something happens. That part is yours to figure out. 🥚
 
