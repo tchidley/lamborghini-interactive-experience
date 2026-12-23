@@ -19,10 +19,10 @@ Start the engine, turn on the lights, open the portals, then click the car to bu
 | 2 | **HEADLIGHTS** | Headlight and taillight glow |
 | 3 | **PORTALS** | Both red portals open |
 | 4 | **Click the car** | Speed climbs with every click |
-| 5 | **Keep clicking** | ??? |
+| 5 | **Keep clicking** | How fast can you go? |
 | 6 | **RESET** | Back to the start, speed 0 |
 
-All three systems have to be on before anything interesting can happen. The status message tells you what is missing.
+
 
 ---
 
